@@ -1,0 +1,255 @@
+{
+  "app": {
+    "name"     : "Market Intelligence System",
+    "version"  : "4.0.0",
+    "mode"     : "paper",
+    "language" : "ar",
+    "logLevel" : "INFO"
+  },
+
+  "telegram": {
+    "token"   : "",
+    "chatId"  : "",
+    "enabled" : true,
+    "alertOn" : ["BUY", "SELL", "STRONG_BUY", "STRONG_SELL", "EXIT", "RISK_WARNING", "NEWS_HIGH", "CROWD_BLOCK"]
+  },
+
+  "exchange": {
+    "yahooBaseUrl"  : "https://query1.finance.yahoo.com/v8/finance/chart",
+    "symbols"       : {
+      "forex"       : ["EURUSD=X", "GBPUSD=X", "USDJPY=X", "AUDUSD=X", "USDCHF=X", "USDCAD=X", "NZDUSD=X"],
+      "stocks"      : ["AAPL", "AMGN", "AMZN", "AXP", "BA", "CAT", "CRM", "CSCO", "CVX", "DIS",
+                       "GS", "HD", "HON", "IBM", "JNJ", "JPM", "KO", "MCD", "MMM", "MRK",
+                       "MSFT", "NKE", "NVDA", "PG", "SHW", "TRV", "UNH", "V", "VZ", "WMT",
+                       "TSLA", "GOOGL", "META"],
+      "commodities" : ["GC=F", "SI=F", "CL=F", "NG=F"],
+      "crypto"      : ["BTC-USD", "ETH-USD", "SOL-USD"],
+      "indices"     : ["^GSPC", "^IXIC", "^DJI", "^RUT"]
+    },
+    "primaryTF"     : "1h",
+    "confirmTF"     : "4h",
+    "trendTF"       : "1d",
+    "warmupCandles" : 500,
+    "fetchTimeoutMs": 12000,
+    "fetchRetries"  : 2,
+    "concurrency"   : 6,
+    "minUpdateGapMs": 60000
+  },
+
+  "strategies": {
+    "support_resistance_bounce": {
+      "enabled" : true,
+      "weight"  : 1.2,
+      "config"  : {
+        "minTouches"            : 2,
+        "rsiOversold"           : 35,
+        "rsiOverbought"         : 65,
+        "volumeSpikeMultiplier" : 1.3,
+        "requireDivergence"     : true,
+        "divergenceType"        : "classic"
+      }
+    },
+    "breakout_volume": {
+      "enabled" : true,
+      "weight"  : 1.0,
+      "config"  : {
+        "lookbackPeriods"       : 20,
+        "volumeSpikeMultiplier" : 1.5,
+        "requireRetest"         : false,
+        "minBreakoutStrength"   : 0.5
+      }
+    },
+    "ema_pullback": {
+      "enabled" : true,
+      "weight"  : 1.0,
+      "config"  : {
+        "fastEMA"              : 20,
+        "midEMA"               : 50,
+        "slowEMA"              : 200,
+        "rsiMin"               : 40,
+        "rsiMax"               : 60,
+        "pullbackToleranceATR" : 0.5
+      }
+    },
+    "chart_patterns": {
+      "enabled" : true,
+      "weight"  : 1.1,
+      "config"  : {
+        "patterns" : [
+          "double_top", "double_bottom", "triple_top", "triple_bottom",
+          "head_and_shoulders", "inverse_head_and_shoulders",
+          "ascending_triangle", "descending_triangle", "symmetric_triangle",
+          "rising_wedge", "falling_wedge", "rectangle"
+        ],
+        "minPatternBars" : 10,
+        "maxPatternBars" : 60
+      }
+    },
+    "divergence": {
+      "enabled" : true,
+      "weight"  : 0.9,
+      "config"  : {
+        "indicators" : ["rsi", "macd"],
+        "types"      : ["classic", "hidden"],
+        "minBars"    : 5,
+        "maxBars"    : 30
+      }
+    },
+    "trendline_break": {
+      "enabled" : true,
+      "weight"  : 0.8,
+      "config"  : {
+        "minTouches"               : 3,
+        "requireRetest"            : true,
+        "breakConfirmationCandles" : 1
+      }
+    },
+    "channel_trading": {
+      "enabled" : true,
+      "weight"  : 1.0,
+      "config"  : {
+        "minTouches"           : 4,
+        "tradeAtBoundary"      : true,
+        "useStopAtPriorSwing"  : true
+      }
+    },
+    "macd_momentum": {
+      "enabled" : true,
+      "weight"  : 0.9,
+      "config"  : {
+        "histThreshold"  : 0,
+        "requireEmaConfirm" : true
+      }
+    }
+  },
+
+  "decisionEngine": {
+    "minStrategiesAgreement"            : 2,
+    "minConfidenceScore"                : 65,
+    "requireMultiTimeframeConfirmation" : true,
+    "multiTfBoostPct"                   : 8,
+    "multiTfPenaltyPct"                 : 12,
+    "blockOnHighVolatility"             : true,
+    "atrSpikeMultiplier"                : 4.0,
+    "cooldownAfterSignalMin"            : 30,
+    "useNewsAware"                      : true,
+    "newsBlockBeforeMin"                : 30,
+    "newsBlockAfterMin"                 : 15,
+    "newsHighImpactOnly"                : true,
+    "useSentiment"                      : true,
+    "sentimentBoostPct"                 : 5
+  },
+
+  "riskManagement": {
+    "accountSize"                : 5000,
+    "riskPerTradePct"            : 0.01,
+    "maxDailyLossPct"            : 0.03,
+    "maxWeeklyLossPct"           : 0.08,
+    "maxMonthlyLossPct"          : 0.15,
+    "maxOpenPositions"           : 3,
+    "maxCorrelatedPositions"     : 2,
+    "stopLossATRMultiplier"      : 1.5,
+    "minRiskRewardRatio"         : 2.0,
+    "preferredRiskRewardRatio"   : 2.5,
+    "killSwitchConsecutiveLosses": 3,
+    "cooldownAfterKillSwitchMin" : 60,
+    "useTrailingStop"            : true,
+    "trailingStopATRMult"        : 1.2,
+    "moveStopToBreakeven"        : true,
+    "breakevenAtR"               : 1.0,
+    "partialProfitAt1R"          : false
+  },
+
+  "news": {
+    "enabled"           : true,
+    "refreshIntervalMin": 30,
+    "sources": {
+      "forexFactory" : { "enabled": true, "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json" },
+      "yahoo"        : { "enabled": true },
+      "finnhub"      : { "enabled": false, "apiKey": "" }
+    },
+    "highImpactKeywords": [
+      "FOMC","Federal Reserve","Fed Chair","Rate Decision","Interest Rate",
+      "NFP","Non-Farm","Non Farm Payrolls","Unemployment Rate",
+      "CPI","Inflation","PCE","PPI",
+      "ECB","Bank of England","BoE","Bank of Japan","BoJ","SNB","BoC","RBA","RBNZ",
+      "GDP","Retail Sales","Manufacturing PMI","Services PMI","ISM",
+      "OPEC","Crude Oil Inventories","EIA",
+      "Tariff","Sanction","War","Election"
+    ],
+    "currencyMap": {
+      "USD": ["EURUSD=X","GBPUSD=X","USDJPY=X","AUDUSD=X","USDCHF=X","USDCAD=X","NZDUSD=X","GC=F","SI=F","CL=F","NG=F","BTC-USD","ETH-USD","SOL-USD","AAPL","AMGN","AMZN","AXP","BA","CAT","CRM","CSCO","CVX","DIS","GS","HD","HON","IBM","JNJ","JPM","KO","MCD","MMM","MRK","MSFT","NKE","NVDA","PG","SHW","TRV","UNH","V","VZ","WMT","TSLA","GOOGL","META","^GSPC","^IXIC","^DJI","^RUT"],
+      "EUR": ["EURUSD=X"],
+      "GBP": ["GBPUSD=X"],
+      "JPY": ["USDJPY=X"],
+      "AUD": ["AUDUSD=X"],
+      "CHF": ["USDCHF=X"],
+      "CAD": ["USDCAD=X","CL=F"],
+      "NZD": ["NZDUSD=X"],
+      "ALL": []
+    }
+  },
+
+  "crowd": {
+    "enabled"               : true,
+    "globalRefreshMin"      : 30,
+    "perSymbolRefreshMin"   : 60,
+    "sources": {
+      "stocktwits"     : true,
+      "reddit"         : true,
+      "polymarket"     : true,
+      "yahooRecs"      : true,
+      "cnnFearGreed"   : true,
+      "cryptoFearGreed": true
+    },
+    "weights": {
+      "stocktwits": 1.0,
+      "reddit"    : 0.8,
+      "polymarket": 0.7,
+      "yahoo_recs": 1.5,
+      "cnn_fg"    : 0.6,
+      "crypto_fg" : 0.8
+    },
+    "decisionThresholds": {
+      "blockOnStrongOpposite": 0.5,
+      "bonusOnAlignment"     : 0.4,
+      "bonusPct"             : 12,
+      "minorAdjustPct"       : 5,
+      "minStrength"          : 0.2
+    }
+  },
+
+  "backtest": {
+    "lookbackCandles"           : 1500,
+    "feeRate"                   : 0.0002,
+    "slippageRate"              : 0.0003,
+    "minTradesForValidStrategy" : 50,
+    "minProfitFactor"           : 1.3,
+    "maxAcceptableDrawdown"     : 0.20
+  },
+
+  "selfEvaluation": {
+    "enabled"                  : true,
+    "evaluateEvery"            : "weekly",
+    "autoAdjustWeights"        : true,
+    "minTradesBeforeAdjustment": 30,
+    "weightAdjustmentRate"     : 0.1
+  },
+
+  "webDashboard": {
+    "enabled"           : true,
+    "port"              : 3000,
+    "host"              : "0.0.0.0",
+    "refreshIntervalMs" : 8000,
+    "useSSE"            : true,
+    "useLightChart"     : true
+  },
+
+  "performance": {
+    "candleCacheSize"      : 2000,
+    "writeFlushIntervalMs" : 1500,
+    "logBufferSize"        : 50,
+    "logFlushIntervalMs"   : 1000,
+    "responseCacheMs"      : 2000
+  }
+}

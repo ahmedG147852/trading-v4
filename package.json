@@ -1,0 +1,18 @@
+{
+  "name": "market-intelligence-system",
+  "version": "4.0.0",
+  "description": "Multi-Strategy Trading System with Crowd Wisdom Engine (StockTwits, Reddit, Polymarket, Yahoo, CNN F&G)",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "dev": "node main.js",
+    "warmup": "node main.js --warmup-only"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "compression": "^1.7.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
